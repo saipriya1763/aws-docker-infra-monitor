@@ -1,0 +1,2 @@
+# System Architecture
+Containerized Flask + Gunicorn REST API (`infra-api` on port 5000) and PostgreSQL 15 (`infra-postgres` on isolated bridge network `infra-net` with persistent volume `pgdata`), paired with S3 backup scripts, health checks, and automated rollback deployment.
