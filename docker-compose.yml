@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: infra-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-infradb}
+      POSTGRES_USER: ${DB_USER:-infraadmin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-SecurePass123!}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-infraadmin} -d ${DB_NAME:-infradb}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - infra-net
+  web:
+    build: ./app
+    image: infra-monitor-api:${APP_VERSION:-v1.0}
+    container_name: infra-api
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-infradb}
+      DB_USER: ${DB_USER:-infraadmin}
+      DB_PASSWORD: ${DB_PASSWORD:-SecurePass123!}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - infra-net
+volumes:
+  pgdata:
+networks:
+  infra-net:
+    driver: bridge
