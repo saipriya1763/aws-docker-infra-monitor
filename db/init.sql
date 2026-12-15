@@ -1,0 +1,1 @@
+﻿CREATE TABLE IF NOT EXISTS incidents (id SERIAL PRIMARY KEY, service_name VARCHAR(100), severity VARCHAR(20));
